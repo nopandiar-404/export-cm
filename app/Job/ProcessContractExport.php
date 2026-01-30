@@ -25,6 +25,7 @@ class ProcessContractExport implements ShouldQueue
     
     public function handle()
     {
+<<<<<<< HEAD
         try {
             // Update progress 0-30% (proses data)
             for ($i = 0; $i <= 30; $i += 10) {
@@ -153,3 +154,32 @@ class ProcessContractExport implements ShouldQueue
         return $labels[$status] ?? $status;
     }
 }
+=======
+        // Update progress 0-50% (proses data)
+        for ($i = 0; $i <= 50; $i += 10) {
+            Cache::put($this->exportId, [
+                'status' => 'processing',
+                'progress' => $i,
+                'file_url' => null,
+                'message' => 'Mempersiapkan data...'
+            ], now()->addMinutes(10));
+            
+            sleep(1); // Simulasi proses
+        }
+        
+        // Generate file
+        $fileName = 'exports/contracts_' . $this->exportId . '.xlsx';
+        
+        Excel::store(new \App\Exports\ContractsExport(), $fileName);
+        
+        // Update progress 100% dengan file URL
+        Cache::put($this->exportId, [
+            'status' => 'completed',
+            'progress' => 100,
+            'file_url' => route('export.download', ['id' => $this->exportId]),
+            'file_path' => $fileName,
+            'message' => 'Export selesai! File akan didownload otomatis.'
+        ], now()->addMinutes(30));
+    }
+}
+>>>>>>> 900a23b6c860d5d9e6e3317903903ea9837c846b
